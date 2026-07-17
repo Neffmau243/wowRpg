@@ -1,0 +1,1743 @@
+{
+  "info": {
+    "_postman_id": "f7c8d9e0-1a2b-3c4d-5e6f-7a8b9c0d1e2f",
+    "name": "FitQuest API",
+    "description": "# FitQuest / GymRPG API\n\nAPI gamificada de ejercicios - convierte tus entrenamientos en un RPG.\n\n## Configuracion\n\n1. Usa la variable `{{base_url}}` (default: `http://127.0.0.1:8001`)\n2. Ejecuta **POST /auth/login** primero para obtener y auto-guardar el token\n3. Todos los endpoints protegidos usaran `{{access_token}}`\n\n## Troubleshooting\n\n| Error | Causa | Solucion |\n|---|---|---|\n| `Header Authorization requerido` | Token no enviado | Agrega `Authorization: Bearer {{access_token}}` en Headers |\n| `Token invalido o expirado` | Token expiro (30 min) | Haz login otra vez |\n| `Credenciales invalidas` | Email/password incorrectos | Usa `admin@fitquest.com` / `admin123` |\n| `Se requieren permisos de administrador` | Usuario no admin | Usa cuenta admin |\n| Error de conexion | Servidor caido | Ejecuta `uvicorn app.main:app --host 127.0.0.1 --port 8001` |",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Verifica que el servidor este funcionando.\n\nRespuesta 200:\n{\"status\": \"ok\", \"version\": \"1.0.0\"}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Registro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/registro",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_usuario\": \"nuevo_jugador\",\n  \"email\": \"nuevo@correo.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registra un nuevo usuario y devuelve tokens JWT."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.access_token) {",
+                  "    pm.collectionVariables.set(\"access_token\", data.access_token);",
+                  "    console.log(\"Token guardado:\", data.access_token.substring(0, 20) + \"...\");",
+                  "}",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@fitquest.com\",\n  \"password\": \"admin123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Inicia sesion. El token se auto-guarda en {{access_token}}."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.access_token) {",
+                  "    pm.collectionVariables.set(\"access_token\", data.access_token);",
+                  "    console.log(\"Token guardado:\", data.access_token.substring(0, 20) + \"...\");",
+                  "}",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener usuario actual",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Obtiene los datos del usuario autenticado."
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{access_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Refresca el access token usando el refresh_token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.access_token) {",
+                  "    pm.collectionVariables.set(\"access_token\", data.access_token);",
+                  "    console.log(\"Token guardado:\", data.access_token.substring(0, 20) + \"...\");",
+                  "}",
+                  ""
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Obtener perfil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/perfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "perfil"
+              ]
+            },
+            "description": "Obtiene el perfil completo del usuario."
+          }
+        },
+        {
+          "name": "Actualizar perfil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/perfil",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "perfil"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre_usuario\": \"nuevo_nombre\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Actualiza el perfil (nombre, email o password)."
+          }
+        },
+        {
+          "name": "Seleccionar personaje",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/personaje?personaje_id=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "personaje"
+              ],
+              "query": [
+                {
+                  "key": "personaje_id",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Selecciona un personaje/clase: 1=Guerrero, 2=Mago, 3=Picaro."
+          }
+        },
+        {
+          "name": "Estadisticas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/estadisticas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "estadisticas"
+              ]
+            },
+            "description": "Estadisticas acumuladas del usuario."
+          }
+        },
+        {
+          "name": "Historial entrenamientos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/usuarios/historial?skip=0&limit=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "historial"
+              ],
+              "query": [
+                {
+                  "key": "skip",
+                  "value": "0",
+                  "description": ""
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Historial de entrenamientos (paginado)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Combate",
+      "item": [
+        {
+          "name": "Iniciar combate",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/combate/iniciar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "combate",
+                "iniciar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enemigo_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Inicia combate vs un enemigo: 1=Slime, 2=Esqueleto, 3=Ghost, 4=Orco, 5=Dragon."
+          }
+        },
+        {
+          "name": "Estado del combate",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/combate/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "combate",
+                "estado"
+              ]
+            },
+            "description": "Estado del combate activo (null si no hay combate)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Entrenamientos",
+      "item": [
+        {
+          "name": "Registrar repeticion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/entrenamientos/repeticion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "entrenamientos",
+                "repeticion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ejercicio_id\": 1,\n  \"repeticiones\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Registra repeticiones de un ejercicio. Ejercicios: 1=Sentadillas, 2=Flexiones, 3=Burpees, 4=Plancha, 5=Correr."
+          }
+        },
+        {
+          "name": "Finalizar entrenamiento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/entrenamientos/finalizar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "entrenamientos",
+                "finalizar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"duracion_segundos\": 1800\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Finaliza la sesion de entrenamiento (30 min = 1800 seg)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventario",
+      "item": [
+        {
+          "name": "Ver inventario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inventario",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inventario"
+              ]
+            },
+            "description": "Lista los items del inventario."
+          }
+        },
+        {
+          "name": "Equipar item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/inventario/equipar/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "inventario",
+                "equipar",
+                "1"
+              ]
+            },
+            "description": "Equipa un item del inventario (item_id en URL)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tienda",
+      "item": [
+        {
+          "name": "Ver tienda",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tienda",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tienda"
+              ]
+            },
+            "description": "Lista items disponibles en la tienda."
+          }
+        },
+        {
+          "name": "Comprar item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tienda/comprar/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tienda",
+                "comprar",
+                "1"
+              ]
+            },
+            "description": "Compra un item de la tienda (item_id en URL)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Misiones",
+      "item": [
+        {
+          "name": "Mis misiones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/misiones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "misiones"
+              ]
+            },
+            "description": "Misiones del usuario con su progreso."
+          }
+        },
+        {
+          "name": "Misiones activas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/misiones/activas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "misiones",
+                "activas"
+              ]
+            },
+            "description": "Todas las misiones activas disponibles (publico)."
+          }
+        },
+        {
+          "name": "Reclamar recompensa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/misiones/1/reclamar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "misiones",
+                "1",
+                "reclamar"
+              ]
+            },
+            "description": "Reclama recompensa de una mision completada (mision_id en URL)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logros",
+      "item": [
+        {
+          "name": "Todos los logros",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/logros",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logros"
+              ]
+            },
+            "description": "Todos los logros disponibles (publico)."
+          }
+        },
+        {
+          "name": "Mis logros",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logros/usuario",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logros",
+                "usuario"
+              ]
+            },
+            "description": "Logros obtenidos por el usuario."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ranking",
+      "item": [
+        {
+          "name": "Ranking por nivel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ranking?tipo=nivel&limite=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "nivel",
+                  "description": ""
+                },
+                {
+                  "key": "limite",
+                  "value": "10",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ranking global por nivel (publico)."
+          }
+        },
+        {
+          "name": "Ranking por XP",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ranking?tipo=xp&limite=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "xp",
+                  "description": ""
+                },
+                {
+                  "key": "limite",
+                  "value": "10",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ranking global por experiencia (publico)."
+          }
+        },
+        {
+          "name": "Ranking por repeticiones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/ranking?tipo=repeticiones&limite=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "ranking"
+              ],
+              "query": [
+                {
+                  "key": "tipo",
+                  "value": "repeticiones",
+                  "description": ""
+                },
+                {
+                  "key": "limite",
+                  "value": "10",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Ranking global por repeticiones (publico)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mazmorras",
+      "item": [
+        {
+          "name": "Mazmorra diaria",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mazmorras/diaria",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mazmorras",
+                "diaria"
+              ]
+            },
+            "description": "Obtiene la mazmorra diaria disponible."
+          }
+        },
+        {
+          "name": "Pisos de mazmorra",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mazmorras/1/pisos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mazmorras",
+                "1",
+                "pisos"
+              ]
+            },
+            "description": "Pisos de una mazmorra especifica (mazmorra_id en URL)."
+          }
+        },
+        {
+          "name": "Avanzar piso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mazmorras/1/avanzar?piso_actual=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mazmorras",
+                "1",
+                "avanzar"
+              ],
+              "query": [
+                {
+                  "key": "piso_actual",
+                  "value": "1",
+                  "description": ""
+                }
+              ]
+            },
+            "description": "Avanza al siguiente piso de la mazmorra."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Usuarios",
+          "item": [
+            {
+              "name": "Listar usuarios",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/usuarios",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "usuarios"
+                  ]
+                },
+                "description": "Lista todos los usuarios (admin only)."
+              }
+            },
+            {
+              "name": "Eliminar usuario",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/usuarios/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "usuarios",
+                    "1"
+                  ]
+                },
+                "description": "Elimina un usuario por ID."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ejercicios",
+          "item": [
+            {
+              "name": "Listar ejercicios",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/ejercicios",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "ejercicios"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Crear ejercicio",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/ejercicios?nombre=Correr&tipo_efecto=dano_fisico&valor_base=10",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "ejercicios"
+                  ],
+                  "query": [
+                    {
+                      "key": "nombre",
+                      "value": "Correr",
+                      "description": ""
+                    },
+                    {
+                      "key": "tipo_efecto",
+                      "value": "dano_fisico",
+                      "description": ""
+                    },
+                    {
+                      "key": "valor_base",
+                      "value": "10",
+                      "description": ""
+                    }
+                  ]
+                },
+                "description": "Crea un nuevo ejercicio."
+              }
+            },
+            {
+              "name": "Actualizar ejercicio",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/ejercicios/1?nombre=Correr Rapido&valor_base=15",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "ejercicios",
+                    "1"
+                  ],
+                  "query": [
+                    {
+                      "key": "nombre",
+                      "value": "Correr Rapido",
+                      "description": ""
+                    },
+                    {
+                      "key": "valor_base",
+                      "value": "15",
+                      "description": ""
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Eliminar ejercicio",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/ejercicios/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "ejercicios",
+                    "1"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Enemigos",
+          "item": [
+            {
+              "name": "Listar enemigos",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/enemigos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "enemigos"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Crear enemigo",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/enemigos?nombre=Ghost&vida_maxima=40&ataque=15&defensa=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "enemigos"
+                  ],
+                  "query": [
+                    {
+                      "key": "nombre",
+                      "value": "Ghost",
+                      "description": ""
+                    },
+                    {
+                      "key": "vida_maxima",
+                      "value": "40",
+                      "description": ""
+                    },
+                    {
+                      "key": "ataque",
+                      "value": "15",
+                      "description": ""
+                    },
+                    {
+                      "key": "defensa",
+                      "value": "1",
+                      "description": ""
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Actualizar enemigo",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/enemigos/1?nombre=Ghost Mejorado&vida_maxima=50",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "enemigos",
+                    "1"
+                  ],
+                  "query": [
+                    {
+                      "key": "nombre",
+                      "value": "Ghost Mejorado",
+                      "description": ""
+                    },
+                    {
+                      "key": "vida_maxima",
+                      "value": "50",
+                      "description": ""
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Eliminar enemigo",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/enemigos/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "enemigos",
+                    "1"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Personajes",
+          "item": [
+            {
+              "name": "Listar personajes",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/personajes",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "personajes"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Crear personaje",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/personajes?nombre=Paladin&bono_fuerza=5&bono_defensa=5&bono_velocidad=2",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "personajes"
+                  ],
+                  "query": [
+                    {
+                      "key": "nombre",
+                      "value": "Paladin",
+                      "description": ""
+                    },
+                    {
+                      "key": "bono_fuerza",
+                      "value": "5",
+                      "description": ""
+                    },
+                    {
+                      "key": "bono_defensa",
+                      "value": "5",
+                      "description": ""
+                    },
+                    {
+                      "key": "bono_velocidad",
+                      "value": "2",
+                      "description": ""
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Eliminar personaje",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/personajes/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "personajes",
+                    "1"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Items",
+          "item": [
+            {
+              "name": "Listar items",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/items",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "items"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Crear item",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/items?nombre=Espada Legendaria&tipo=arma&precio_monedas=500&rareza=legendario&bono_fuerza=10",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "items"
+                  ],
+                  "query": [
+                    {
+                      "key": "nombre",
+                      "value": "Espada Legendaria",
+                      "description": ""
+                    },
+                    {
+                      "key": "tipo",
+                      "value": "arma",
+                      "description": ""
+                    },
+                    {
+                      "key": "precio_monedas",
+                      "value": "500",
+                      "description": ""
+                    },
+                    {
+                      "key": "rareza",
+                      "value": "legendario",
+                      "description": ""
+                    },
+                    {
+                      "key": "bono_fuerza",
+                      "value": "10",
+                      "description": ""
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Eliminar item",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/items/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "items",
+                    "1"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mazmorras",
+          "item": [
+            {
+              "name": "Listar mazmorras",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/mazmorras",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "mazmorras"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Crear mazmorra",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/mazmorras?nombre=Mazmorra Oscura&numero_pisos=3&dificultad=dificil",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "mazmorras"
+                  ],
+                  "query": [
+                    {
+                      "key": "nombre",
+                      "value": "Mazmorra Oscura",
+                      "description": ""
+                    },
+                    {
+                      "key": "numero_pisos",
+                      "value": "3",
+                      "description": ""
+                    },
+                    {
+                      "key": "dificultad",
+                      "value": "dificil",
+                      "description": ""
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Eliminar mazmorra",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/mazmorras/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "mazmorras",
+                    "1"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Misiones",
+          "item": [
+            {
+              "name": "Listar misiones",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/misiones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "misiones"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Crear mision",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/misiones?nombre=Nueva Mision&recompensa_xp=100&recompensa_monedas=50",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "misiones"
+                  ],
+                  "query": [
+                    {
+                      "key": "nombre",
+                      "value": "Nueva Mision",
+                      "description": ""
+                    },
+                    {
+                      "key": "recompensa_xp",
+                      "value": "100",
+                      "description": ""
+                    },
+                    {
+                      "key": "recompensa_monedas",
+                      "value": "50",
+                      "description": ""
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Eliminar mision",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/misiones/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "misiones",
+                    "1"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logros",
+          "item": [
+            {
+              "name": "Listar logros",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/logros",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "logros"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Crear logro",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/logros?nombre=Maestro del Gimnasio&descripcion=Alcanza el nivel 20",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "logros"
+                  ],
+                  "query": [
+                    {
+                      "key": "nombre",
+                      "value": "Maestro del Gimnasio",
+                      "description": ""
+                    },
+                    {
+                      "key": "descripcion",
+                      "value": "Alcanza el nivel 20",
+                      "description": ""
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Eliminar logro",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{access_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/admin/logros/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "logros",
+                    "1"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reportes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/admin/reportes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "reportes"
+              ]
+            },
+            "description": "Reportes generales del sistema (admin only)."
+          }
+        }
+      ],
+      "description": "Endpoints administrativos (requieren rol admin)."
+    }
+  ]
+}
